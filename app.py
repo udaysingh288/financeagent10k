@@ -17,6 +17,27 @@ DATA_DIR = Path("data")
 LANGSMITH_PROJECT = st.secrets.get("LANGCHAIN_PROJECT", os.getenv("LANGCHAIN_PROJECT", "FinanceAI-10K-RAG"))
 LANGSMITH_BASE = "https://smith.langchain.com"
 
+# Verify API key is available
+def check_api_key():
+    """Check if ANTHROPIC_API_KEY is configured."""
+    api_key = st.secrets.get("ANTHROPIC_API_KEY", os.getenv("ANTHROPIC_API_KEY", ""))
+    if not api_key or api_key.startswith("sk-ant-") is False:
+        st.error("""
+        ⚠️ **ANTHROPIC_API_KEY not configured**
+
+        **For Streamlit Cloud:**
+        1. Go to app dashboard → Settings → Secrets
+        2. Paste: `ANTHROPIC_API_KEY = "sk-ant-..."`
+        3. Click Save
+
+        **For local development:**
+        1. Create/update `.env` file
+        2. Add: `ANTHROPIC_API_KEY=sk-ant-...`
+        3. Restart app
+        """)
+        return False
+    return True
+
 
 def init_session():
     if "messages" not in st.session_state:
@@ -181,6 +202,10 @@ def main():
         layout="wide",
         initial_sidebar_state="expanded"
     )
+
+    # Check if API key is configured
+    if not check_api_key():
+        st.stop()
 
     init_session()
     render_sidebar()
