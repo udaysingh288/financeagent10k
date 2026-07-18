@@ -3,6 +3,7 @@ Conversation Agent — first node in the graph.
 Decides: which ticker(s) are relevant, whether retrieval is needed,
 and sets the route for the conditional edge.
 """
+import os
 import json
 from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import SystemMessage, HumanMessage
@@ -15,7 +16,11 @@ _llm = None
 def _get_llm():
     global _llm
     if _llm is None:
-        _llm = ChatAnthropic(model="claude-haiku-4-5-20251001", temperature=0)
+        _llm = ChatAnthropic(
+            model="claude-haiku-4-5-20251001",
+            temperature=0,
+            api_key=os.getenv("ANTHROPIC_API_KEY")
+        )
     return _llm
 
 _SYSTEM = """You are a routing assistant for a financial document chatbot.

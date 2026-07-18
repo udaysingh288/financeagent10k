@@ -2,6 +2,7 @@
 Analyst Agent — reads retrieved context + conversation history,
 extracts financial metrics into an AnalystReport, returns formatted markdown.
 """
+import os
 import json
 from langchain_anthropic import ChatAnthropic
 from langchain_core.messages import SystemMessage, HumanMessage, BaseMessage
@@ -14,7 +15,11 @@ _llm = None
 def _get_llm():
     global _llm
     if _llm is None:
-        _llm = ChatAnthropic(model="claude-haiku-4-5-20251001", temperature=0.1)
+        _llm = ChatAnthropic(
+            model="claude-haiku-4-5-20251001",
+            temperature=0.1,
+            api_key=os.getenv("ANTHROPIC_API_KEY")
+        )
     return _llm
 
 _SYSTEM = """You are an expert financial analyst specialising in SEC 10-K filings.
