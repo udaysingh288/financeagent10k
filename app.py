@@ -21,7 +21,7 @@ LANGSMITH_BASE = "https://smith.langchain.com"
 def check_api_key():
     """Check if ANTHROPIC_API_KEY is configured."""
     api_key = st.secrets.get("ANTHROPIC_API_KEY", os.getenv("ANTHROPIC_API_KEY", ""))
-    if not api_key or api_key.startswith("sk-ant-") is False:
+    if not api_key:
         st.error("""
         ⚠️ **ANTHROPIC_API_KEY not configured**
 
@@ -150,26 +150,39 @@ def get_cached_graph():
 
 
 def run_graph(question: str) -> tuple[str, list[dict], list[dict]]:
-    graph = get_cached_graph()
+    try:
+        graph = get_cached_graph()
 
-    initial_state = {
-        "question": question,
-        "messages": st.session_state.graph_messages,
-        "ticker_filter": [],
-        "needs_retrieval": True,
-        "retrieved_chunks": [],
-        "formatted_context": "",
-        "market_data": {},
-        "analyst_report": None,
-        "final_answer": "",
-        "route": "retrieve",
-        "eval_conversation": None,
-        "eval_retriever": None,
-        "eval_market_data": None,
-        "eval_analyst": None,
-    }
+        initial_state = {
+            "question": question,
+            "messages": st.session_state.graph_messages,
+            "ticker_filter": [],
+            "needs_retrieval": True,
+            "retrieved_chunks": [],
+            "formatted_context": "",
+            "market_data": {},
+            "analyst_report": None,
+            "final_answer": "",
+            "route": "retrieve",
+            "eval_conversation": None,
+            "eval_retriever": None,
+            "eval_market_data": None,
+            "eval_analyst": None,
+        }
 
-    result = graph.invoke(initial_state)
+        result = graph.invoke(initial_state)
+    except Exception as e:
+        st.error(f"""
+        ❌ **Error running agent pipeline:**
+
+        {str(e)}
+
+        **Common fixes:**
+        - Restart the app: Press R in terminal
+        - Check ChromaDB: Run `python index_documents.py`
+        - Check API keys: Verify in `.env` or Streamlit Secrets
+        """)
+        return "Error: Could not generate response", [], []
 
     answer = result.get("final_answer", "No answer generated.")
     chunks = result.get("retrieved_chunks", [])
