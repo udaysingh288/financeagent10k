@@ -39,6 +39,21 @@ def check_api_key():
     return True
 
 
+def ensure_index_exists():
+    """Auto-index documents if ChromaDB is empty."""
+    from pathlib import Path
+    chroma_db = Path(".chroma_db")
+
+    if not chroma_db.exists() or not list(chroma_db.glob("*.sqlite3")):
+        st.info("📚 Indexing documents for the first time... (this may take 1-2 minutes)")
+        try:
+            from index_documents import index_documents
+            index_documents()
+            st.success("✓ Documents indexed successfully!")
+        except Exception as e:
+            st.error(f"Error indexing documents: {str(e)}")
+
+
 def init_session():
     if "messages" not in st.session_state:
         st.session_state.messages = []
@@ -219,6 +234,9 @@ def main():
     # Check if API key is configured
     if not check_api_key():
         st.stop()
+
+    # Auto-index documents if needed
+    ensure_index_exists()
 
     init_session()
     render_sidebar()
